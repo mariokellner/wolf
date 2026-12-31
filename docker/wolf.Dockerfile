@@ -64,7 +64,6 @@ RUN --mount=type=cache,target=/cache/ccache \
     make build BUILD_DIR=/cache/cmake-build \
       SHARED=OFF TESTING=OFF \
       FAKE_UDEV_STATIC=ON \
-      CXX_FLAGS="-Wno-missing-template-arg-list-after-template-kw" \
       CMAKE_ARGS="-DBoost_USE_STATIC_LIBS=ON" && \
     # We have to copy out the built executables because this will only be available inside the buildkit cache
     cp /cache/cmake-build/src/moonlight-server/wolf /wolf/wolf && \
