@@ -51,7 +51,7 @@ std::string get_host_ip(const std::shared_ptr<typename SimpleWeb::Server<T>::Req
 
   auto addr = request->local_endpoint().address();
   // Convert IPv4-mapped IPv6 addresses to IPv4
-  return (addr.is_v6() && addr.to_v6().is_v4_mapped()) ? addr.to_v6().to_v4().to_string() : addr.to_string();
+  return (addr.is_v6() && addr.to_v6().is_v4_mapped()) ? addr.to_v4().to_string() : addr.to_string();
 }
 
 template <class T>

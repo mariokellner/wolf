@@ -243,7 +243,7 @@ std::string get_mac_address(std::string_view local_ip) {
     addr = boost::asio::ip::make_address(local_ip);
     // handle IPv6 addresses like ::ffff:127.0.0.1
     if (addr.is_v6() && addr.to_v6().is_v4_mapped()) {
-      addr = addr.to_v6().to_v4();
+      addr = addr.to_v4();
     }
   } catch (const boost::system::system_error &e) {
     logs::log(logs::warning, "Invalid IP address '{}': {}", local_ip, e.what());

@@ -41,17 +41,12 @@ ENV RUST_VERSION=$RUST_VERSION
 RUN rustup install $RUST_VERSION && rustup default $RUST_VERSION
 
 WORKDIR /tmp/
-RUN <<_GST_WAYLAND_DISPLAY
-    #!/bin/bash
-    set -e
-
-    git clone https://github.com/games-on-whales/gst-wayland-display
-    cd gst-wayland-display
-    git checkout bad0b4d
-    # Pinned because it can cause issues when RUST_VERSION isn't the absolute latest
-    cargo install cargo-c@0.10.23 --locked
-    cargo cinstall --features="cuda" --prefix=/usr/local/lib/x86_64-linux-gnu/ --libdir=/usr/local/lib/x86_64-linux-gnu/gstreamer-1.0
-_GST_WAYLAND_DISPLAY
+RUN git clone https://github.com/games-on-whales/gst-wayland-display && \
+    cd gst-wayland-display && \
+    git checkout bad0b4d&& \
+    # Pinned because it can cause issues when RUST_VERSION isnt the absolute latest 
+    cargo install cargo-c@0.10.23 --locked && \ 
+    cargo cinstall --features="cuda" --prefix=/usr/local/lib/x86_64-linux-gnu/ --libdir=/usr/local/lib/x86_64-linux-gnu/gstreamer-1.0 
 
 COPY . /wolf/
 WORKDIR /wolf
@@ -65,6 +60,7 @@ RUN --mount=type=cache,target=/cache/ccache \
       SHARED=OFF TESTING=OFF \
       FAKE_UDEV_STATIC=ON \
       CMAKE_ARGS="-DBoost_USE_STATIC_LIBS=ON" && \
+      CXX_FLAGS="-Wno-missing-template-arg-list-after-template-kw" \
     # We have to copy out the built executables because this will only be available inside the buildkit cache
     cp /cache/cmake-build/src/moonlight-server/wolf /wolf/wolf && \
     cp /cache/cmake-build/src/fake-udev/fake-udev /wolf/fake-udev
@@ -182,5 +178,7 @@ LABEL org.opencontainers.image.source="https://github.com/games-on-whales/wolf/"
 LABEL org.opencontainers.image.description="Wolf: stream virtual desktops and games in Docker (Fedora)"
 
 # See GOW/base-app
-COPY --chmod=777 docker/startup.sh /opt/gow/startup-app.sh
+COPY --chmod=777 ./docker/startup.sh /opt/gow/startup-app.sh
+
+RUN chmod +x /opt/gow/startup-app.sh
 ENTRYPOINT ["/entrypoint.sh"]
